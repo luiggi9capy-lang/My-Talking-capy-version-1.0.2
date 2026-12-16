@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+<title>My Talking Capy</title>
+<!-- LOGO PARA ACCESO DIRECTO E INSTALAR COMO APP -->
+<link rel="icon" type="image/png" href="logo.png">
+<link rel="apple-touch-icon" href="logo.png">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#CBA915">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="My Talking Capy">
+<style>
+*{box-sizing:border-box;user-select:none;-webkit-user-select:none}
+body{margin:0;font-family:sans-serif;height:100vh;background:linear-gradient(180deg,#b3e5fc,#e1f5fe);display:flex;flex-direction:column;align-items:center;justify-content:space-between;overflow:hidden;touch-action:none}
+body.kitchen{background:linear-gradient(180deg,#ffe0b2,#fff3e0)}
+body.bedroom{background:linear-gradient(180deg,#d1c4e9,#ede7f6)}
+body.bedroom.dark{background:linear-gradient(180deg,#1a1033,#2c1e4a)}
+body.lab{background:linear-gradient(180deg,#c8e6c9,#e8f5e9)}
+body.arcade{background:linear-gradient(180deg,#b2dfdb,#e0f2f1)}
+body.closet{background:linear-gradient(180deg,#f8bbd0,#fce4ec)}
+.hud{width:92%;max-width:370px;margin-top:14px;padding:10px 14px;background:#fff;border-radius:18px;text-align:center;box-shadow:0 4px 10px rgba(0,0,0,.1);z-index:10}
+.top-row{display:flex;justify-content:space-between;align-items:center;font-size:14px}
+.room-nav{display:flex;align-items:center;gap:8px;font-weight:bold}
+.nav-btn{border:none;background:#eee;border-radius:8px;padding:3px 8px;font-weight:bold;cursor:pointer}
+.coins{background:#fff8e1;padding:3px 8px;border-radius:12px;border:1px solid #ffd54f;font-weight:bold}
+.rubies{background:#ffe4ec;padding:3px 8px;border-radius:12px;border:1px solid #ff5a7a;font-weight:bold}
+.bar{width:100%;height:12px;background:#e0e0e0;border-radius:8px;overflow:hidden;margin:6px 0}
+.fill{height:100%;width:20%;background:#29b6f6;transition:width .15s}
+.stage{position:relative;width:100%;flex:1;display:flex;align-items:center;justify-content:center}
+.capy{position:relative;width:210px;height:210px;background:#8d6e63;border-radius:95px;display:flex;align-items:center;justify-content:center;font-size:95px;box-shadow:inset 0 -12px 0 #6d4c41;transition:transform .15s,filter .3s;overflow:visible}
+.capy.eat{transform:scale(1.12)} .capy.pet{transform:scale(1.08) rotate(-3deg)} .capy.sick{background:#7cb342}
+.gold-texture{background-color:#CBA915!important;background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.28) 0 2px,transparent 2px 6px),repeating-linear-gradient(-45deg,rgba(0,0,0,.12) 0 2px,transparent 2px 6px),linear-gradient(135deg,#F5E663 0%,#CBA915 35%,#9A7F0A 60%,#CBA915 85%,#F5E663 100%)!important}
+.capy.is-gold{box-shadow:0 0 22px #CBA915,0 0 12px #F5E663,inset 0 -12px 0 #9A7F0A}
+.acc{position:absolute;left:0;right:0;text-align:center;pointer-events:none;z-index:8;touch-action:none}
+.acc-hat{top:-28px;font-size:56px} .acc-glasses{top:72px;font-size:42px} .acc-shirt{bottom:12px;font-size:60px}
+.acc-phone{top:55px;left:auto;right:-18px;font-size:52px}
+.acc-thought{top:-70px;left:auto;right:-20px;font-size:64px}
+.acc.editing{pointer-events:auto;cursor:grab;outline:3px dashed #FF006E;outline-offset:4px;border-radius:12px;background:rgba(255,0,110,.18)}
+.acc.resizing{pointer-events:auto;cursor:ew-resize;outline:3px dashed #00C853;outline-offset:4px;border-radius:12px;background:rgba(0,200,83,.15)}
+.badge{position:absolute;top:-10px;font-size:36px;animation:floatZ 1.5s infinite alternate;z-index:9}
+.sleep-badge{right:-10px} .sick-badge{left:-10px}
+@keyframes floatZ{from{transform:translateY(0)}to{transform:translateY(-10px)}}
+.dirt{position:absolute;inset:0;border-radius:95px;background:radial-gradient(circle at 30% 70%,#4e342e 18px,transparent 19px),radial-gradient(circle at 70% 65%,#3e2723 22px,transparent 23px),radial-gradient(circle at 50% 25%,#4e342e 15px,transparent 16px);pointer-events:none;z-index:7}
+.poop{position:absolute;font-size:42px;cursor:pointer;z-index:15}
+.poop.half{font-size:26px}
+.poop.c-gold{filter:sepia(1) saturate(3) hue-rotate(5deg) brightness(1.15)} .poop.c-green{filter:hue-rotate(90deg) saturate(1.8)} .poop.c-pink{filter:hue-rotate(290deg) saturate(1.8) brightness(1.1)} .poop.c-blue{filter:hue-rotate(190deg) saturate(1.8)}
+.coin-pop{position:absolute;font-size:20px;font-weight:bold;color:#f57f17;pointer-events:none;z-index:25;animation:floatUp .8s ease-out forwards} .ruby-pop{color:#e91e63}
+@keyframes floatUp{0%{transform:translateY(0);opacity:1}100%{transform:translateY(-45px);opacity:0}}
+.tool-cursor{position:absolute;font-size:54px;pointer-events:none;transform:translate(-50%,-50%);display:none;z-index:20}
+.foam{position:absolute;width:28px;height:28px;border-radius:50%;background:#fff;border:2px solid #b3e5fc;pointer-events:none;z-index:11}
+.drop{position:absolute;width:4px;height:14px;background:#0288d1;border-radius:2px;pointer-events:none;animation:fall .4s linear forwards;z-index:12}
+@keyframes fall{to{transform:translateY(110px);opacity:0}}
+.toolbar{display:flex;gap:10px;background:#fff;padding:10px 14px;border-radius:26px;margin-bottom:20px;box-shadow:0 5px 15px rgba(0,0,0,.12);z-index:10;overflow-x:auto;max-width:96vw}
+.btn{width:78px;height:74px;min-width:78px;border-radius:18px;border:3px solid transparent;background:#f5f5f5;font-size:28px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.btn span{font-size:10px;font-weight:bold;color:#333;margin-top:2px}
+.btn.active{background:#e1f5fe;border-color:#0288d1;transform:translateY(-5px)}
+.btn.move-active{background:#FF006E!important;border-color:#4A2C00!important;color:#fff} .btn.move-active span{color:#fff}
+.btn.resize-active{background:#00C853!important;border-color:#004D25!important;color:#fff} .btn.resize-active span{color:#fff}
+.hidden{display:none!important}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
+.card{background:#fff;width:100%;max-width:340px;border-radius:24px;padding:20px;text-align:center}
+.name-input{width:100%;padding:12px;margin:12px 0;border:2px solid #29b6f6;border-radius:14px;font-size:18px;text-align:center;outline:none;user-select:text}
+.g-btn{width:100%;padding:12px;margin:8px 0;border:none;border-radius:14px;background:#e0f2f1;font-size:16px;font-weight:bold;cursor:pointer}
+.gold-btn{background-color:#CBA915!important;background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.25) 0 2px,transparent 2px 6px),linear-gradient(135deg,#F5E663,#CBA915,#9A7F0A)!important;color:#2D2400!important;border:2px solid #CBA915!important;box-shadow:0 0 10px #CBA915}
+.gold-btn.on{box-shadow:0 0 16px #CBA915,0 0 22px #F5E663!important;border:2px solid #fff!important}
+.ttt-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px auto;width:240px}
+.ttt-cell{height:74px;background:#f5f5f5;border-radius:14px;font-size:32px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-weight:bold}
+.c-blue{background:#bbdefb;border:3px solid #1e88e5} .c-red{background:#ffcdd2;border:3px solid #e53935}
+.diff-row{display:flex;gap:6px;margin:8px 0} .diff-row button{flex:1;padding:9px;border-radius:12px;border:2px solid #333;background:#fff;font-weight:bold;cursor:pointer} .diff-row button.sel{background:#333;color:#fff}
+canvas{background:#81d4fa;border-radius:16px;display:block;margin:8px auto;touch-action:none}
+.raya-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px auto;width:240px}
+.raya-cell{height:72px;background:#f5f5f5;border-radius:12px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-weight:bold;position:relative;overflow:hidden}
+.raya-cell.win{background:#c8e6c9;border:3px solid #43a047} .raya-cell.dim{opacity:.4}
+.raya-super{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;width:270px;margin:10px auto}
+.raya-mini{background:#fff3e0;border-radius:10px;padding:4px;min-height:88px;display:flex;align-items:center;justify-content:center}
+.raya-mini.forced-board{border:3px solid #22c55e;background:#dcfce7}
+.raya-mini-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;width:100%}
+.raya-mini-cell{height:28px;background:#fff;border-radius:5px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:16px;cursor:pointer}
+.cross{position:relative;width:70%;height:70%} .cross i{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border-radius:99px} .cross .h{width:86%;height:10px} .cross .v{width:10px;height:86%}
+.mode-row{display:flex;gap:6px;margin:8px 0} .mode-row button{flex:1;padding:8px 4px;border-radius:12px;border:2px solid #333;background:#fff;font-weight:bold;cursor:pointer;font-size:12px} .mode-row button.sel{background:#333;color:#fff}
+.gear-row{display:flex;gap:6px} .gear-row .g-btn{flex:1} .gear-btn{width:56px;min-width:56px;padding:12px 0}
+.color-row{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:8px 0}
+.color-dot{width:32px;height:32px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #ccc;cursor:pointer}
+a.link{color:#0b6bff;font-weight:800;word-break:break-all}
+.phone-custom{width:34px;height:58px;border-radius:9px;background:#222;display:inline-flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:4px 3px 3px;position:relative;box-shadow:0 3px 8px rgba(0,0,0,.3);transition:background .2s,box-shadow .2s}
+.phone-custom.gold{background-color:#CBA915;background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.28) 0 2px,transparent 2px 6px),linear-gradient(135deg,#F5E663,#CBA915,#9A7F0A);box-shadow:0 0 14px #CBA915,0 0 20px #F5E663}
+.phone-cam{width:5px;height:5px;border-radius:50%;background:#111;margin-bottom:3px}
+.phone-screen{width:100%;flex:1;background:#B3E5FC;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:12px;overflow:hidden}
+.phone-btn{width:12px;height:3px;border-radius:99px;background:rgba(255,255,255,.6);margin-top:3px}
+.thought-wrap{position:relative;display:inline-block;line-height:1}
+.thought-text{position:absolute;left:50%;top:43%;transform:translate(-50%,-50%);color:#000;font-weight:800;text-align:center;pointer-events:none;line-height:1.15;white-space:normal;word-break:normal;overflow-wrap:break-word}
+.switch-row{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#f5f5f5;border-radius:12px;padding:8px 10px;margin:6px 0;font-size:13px;font-weight:bold}
+.switch{width:46px;height:26px;background:#ccc;border-radius:20px;position:relative;cursor:pointer;flex-shrink:0}
+.switch::after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;background:#fff;border-radius:50%;transition:left .2s}
+.switch.on{background:#00C853} .switch.on::after{left:23px}
+.soap-box{background:#e1f5fe;border-radius:12px;padding:10px;margin-top:8px}
+</style>
+</head>
+<body>
+<div class="modal" id="nameModal"><div class="card"><img src="logo.png" alt="My Talking Capy" style="width:120px;height:120px;object-fit:cover;border-radius:20px;border:3px solid #CBA915"><h3>Ponle nombre a tu Capy</h3><input type="text" id="nameInput" class="name-input" placeholder="Ej. Capy, Tito, Copito..." maxlength="50" /><button class="g-btn" style="background:#29b6f6;color:#fff" onclick="confirmName()">¡Empezar!</button><small id="saveInfo" style="color:#888"></small></div></div>
+<div class="modal hidden" id="giftModal"><div class="card"><div style="font-size:64px">🎁</div><h3>¡Eres amigo del creador!</h3><p id="giftText">por ser amigo del creador</p><p style="font-size:18px;font-weight:bold">+30 🪙 &nbsp; +15 💎 &nbsp; +5 💩</p><p style="font-size:13px;color:#888">En Flapi Capi tendrás colisión más chiquita y tubos más separados 🐦✨</p><button class="g-btn" style="background:#29b6f6;color:#fff" onclick="claimFriendGift()">¡Reclamar regalo!</button></div></div>
+<div class="hud"><div class="top-row"><div class="room-nav"><button class="nav-btn" onclick="stepRoom(-1)">◀</button><span id="roomTitle">🛁 Baño</span><button class="nav-btn" onclick="stepRoom(1)">▶</button></div><span class="coins">🪙 <b id="coinTxt">0</b></span><span class="rubies">💎 <b id="rubyTxt">0</b></span></div><div style="font-size:13px;margin-top:4px"><span id="statLabel">✨ Limpieza</span>: <b id="statTxt">20%</b></div><div class="bar"><div class="fill" id="bar"></div></div><small id="msg">🤒 Capy está enfermo y cansado... ¡cuídalo!</small></div>
+<div class="stage" id="stage"><div class="tool-cursor" id="cursor">🧼</div><div class="capy sick" id="capy"><span id="capyEmoji">🦫</span><div class="acc acc-hat hidden" id="wearHat">🎩</div><div class="acc acc-glasses hidden" id="wearGlasses">🕶️</div><div class="acc acc-shirt hidden" id="wearShirt">👕</div><div class="acc acc-phone hidden" id="wearPhone"><div class="phone-custom" id="phoneBody"><div class="phone-cam"></div><div class="phone-screen" id="phoneScreen">📱</div><div class="phone-btn"></div></div></div><div class="acc acc-thought hidden" id="wearThought"><span class="thought-wrap"><span id="thoughtEmoji" style="font-size:64px">💭</span><span class="thought-text" id="thoughtText"></span></span></div><div class="dirt" id="dirt"></div><div class="badge sick-badge" id="sickIcon">🤒</div><div class="badge sleep-badge" id="sleepIcon">😴</div><div id="mascot" style="display:none;position:absolute;right:-10px;bottom:0;font-size:44px;z-index:9">👾</div></div></div>
+<div class="toolbar hidden" id="bathBar" style="flex-direction:column;align-items:stretch"><div style="display:flex;gap:10px;justify-content:center"><button class="btn active" id="bSoap" onclick="setBathTool('soap')">🧼<span>Jabón</span></button><button class="btn" id="bShower" onclick="setBathTool('shower')">🚿<span>Ducha - NO cambia</span></button></div><div class="soap-box"><b>🧼 Color del Jabón - Usa la barrita para dorado</b><br><small>Solo el jabón cambia. La regadera siempre agua azul 💧 - Botón dorado borrado, usa la barrita</small><input type="range" id="hueSoap" min="0" max="360" value="0" style="width:100%" oninput="changeSoapColor(this.value)"><div class="color-row" id="soapColors"></div><button class="g-btn" onclick="resetSoapColor()">↩️ Jabón original</button></div></div>
+<div class="toolbar hidden" id="kitchenBar"><button class="btn active" onclick="setFood('🍊',15,0,180000,this)">🍊<span>Gratis</span></button><button class="btn" onclick="setFood('🍉',30,2,60000,this)">🍉<span>2 🪙</span></button><button class="btn" onclick="setFood('🍰',50,5,120000,this)">🍰<span>5 🪙</span></button><button class="btn" onclick="setFood('🍿',35,12,90000,this)">🍿<span>12 🪙</span></button><button class="btn" onclick="setFood('🥤',25,8,75000,this)">🥤<span>8 🪙</span></button></div>
+<div class="toolbar hidden" id="bedroomBar"><button class="btn active" id="bLamp" onclick="toggleLight()">💡<span id="lampTxt">Apagar</span></button></div>
+<div class="toolbar hidden" id="labBar"><button class="btn active" onclick="setPotion('health','❤️',0,this)">❤️<span>Salud Gratis</span></button><button class="btn" onclick="setPotion('energy','⚡',30,this)">⚡<span>30 🪙</span></button><button class="btn" onclick="setPotion('dollar','💵',4,this)">💵<span>4 🪙</span></button></div>
+<div class="toolbar hidden" id="arcadeBar"><button class="btn active" onclick="openGameMenu()">🎮<span>Jugar</span></button></div>
+<div class="toolbar hidden" id="closetBar" style="flex-direction:column;align-items:stretch">
+<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+<button class="btn" id="cHat" onclick="buyOrWear('hat')">🎩<span id="txtHat">3 🪙</span></button>
+<button class="btn" id="cGlasses" onclick="buyOrWear('glasses')">🕶️<span id="txtGlasses">3 🪙</span></button>
+<button class="btn" id="cShirt" onclick="buyOrWear('shirt')">👕<span id="txtShirt">3 🪙</span></button>
+<button class="btn" id="cPhone" onclick="buyOrWear('phone')">📱<span id="txtPhone">3 🪙</span></button>
+<button class="btn" id="cThought" onclick="buyOrWear('thought')">💭<span id="txtThought">Gratis</span></button>
+<button class="btn" id="cMove" onclick="toggleMoveClothes()">↕️<span id="txtMove">Mover ropa</span></button>
+</div>
+<div style="display:flex;gap:8px;justify-content:center;margin-top:8px;flex-wrap:wrap">
+<button class="btn" id="cResize" onclick="toggleResizeThought()" style="width:130px">↔️<span id="txtResize">Tamaño 💭</span></button>
+<button class="btn" id="cEditThought" onclick="editThoughtText()" style="width:130px">✍️<span>Texto 💭</span></button>
+</div>
+<div style="background:#fffde7;border-radius:12px;padding:10px;margin-top:8px;text-align:center">
+<b>🔤 Tamaño del TEXTO de la 💭 - Botón aparte</b><br><small>Si el texto no cabe, hazlo más chiquito con A- 👇</small>
+<div style="display:flex;gap:8px;justify-content:center;margin-top:6px">
+<button class="btn" onclick="changeThoughtTextSize(-2)" style="width:70px;height:50px">A-<span>Chiquito</span></button>
+<button class="btn" onclick="changeThoughtTextSize(2)" style="width:70px;height:50px">A+<span>Grande</span></button>
+<button class="btn" onclick="resetThoughtTextSize()" style="width:90px;height:50px">↩️<span>Auto</span></button>
+</div>
+<input type="range" id="thoughtTextRange" min="6" max="22" value="11" style="width:100%" oninput="setThoughtTextSize(this.value)">
+<small id="thoughtTextSizeTxt">Texto: 11px - Auto</small>
+</div>
+<div class="switch-row"><span>📱 Celu mover sin botón (libre)</span><div class="switch" id="phoneFreeSwitch" onclick="togglePhoneFree()"></div></div>
+<small id="phoneFreeTxt" style="text-align:center;color:#666">Modo actual: con botón ↕️ como los demás</small>
+<div style="background:#fff3e0;border-radius:12px;padding:10px;margin-top:8px">
+<b>🎨 Capy - Usa la barrita para dorado #CBA915</b><br><small>Botón dorado borrado, la barrita sí lo pone dorado</small>
+<input type="range" id="hueCapy" min="0" max="360" value="0" style="width:100%" oninput="changeCapyColor(this.value)"><div class="color-row" id="capyColors"></div>
+<button class="g-btn" onclick="resetCapyColor()">↩️ Restablecer</button><hr>
+<b>🎩 Sombrero - Barrita para dorado</b><input type="range" id="hueHat" min="0" max="360" value="0" style="width:100%" oninput="changeHatColor(this.value)"><div class="color-row" id="hatColors"></div>
+<button class="g-btn" onclick="resetHatColor()">↩️ Sombrero original</button><hr>
+<b>🕶️ Lentes - Barrita para dorado</b><input type="range" id="hueGlasses" min="0" max="360" value="0" style="width:100%" oninput="changeGlassesColor(this.value)"><div class="color-row" id="glassesColors"></div>
+<button class="g-btn" onclick="resetGlassesColor()">↩️ Lentes originales</button><hr>
+<b>👕 Polo - Barrita para dorado</b><input type="range" id="hueShirt" min="0" max="360" value="0" style="width:100%" oninput="changeShirtColor(this.value)"><div class="color-row" id="shirtColors"></div>
+<button class="g-btn" onclick="resetShirtColor()">↩️ Polo original</button><hr>
+<b>📱 Celu - Todo cambia menos la pantalla - #CBA915 - ESTE BOTÓN SÍ SE QUEDA</b><br><small>El cuerpo se pinta #CBA915 con textura, la pantalla se queda igual. Este botón sí funciona bien.</small><input type="range" id="huePhone" min="0" max="360" value="0" style="width:100%" oninput="changePhoneColor(this.value)"><div class="color-row" id="phoneColors"></div>
+<button class="g-btn gold-btn" id="goldPhoneBtn" onclick="toggleGold('phone')">🥇 CELU DORADO #CBA915</button>
+<button class="g-btn" onclick="resetPhoneColor()">↩️ Celu original</button><hr>
+<b>🛍️ Mascota 👾 - 50 🪙 - Barrita para dorado</b><button class="g-btn" id="buyMascotBtn" onclick="buyMascot()">Comprar 👾 por 50 🪙</button><div id="mascotColorBox" class="hidden"><b>Color mascota 👾</b><input type="range" id="hueMascot" min="0" max="360" value="0" style="width:100%" oninput="changeMascotColor(this.value)"><div class="color-row" id="mascotColors"></div><button class="g-btn" onclick="resetMascotColor()">↩️ Restablecer mascota</button></div>
+</div></div>
+<div class="modal hidden" id="gameModal"><div class="card" id="gameCard"></div></div>
+<script>
+const rooms=['bath','kitchen','bedroom','lab','arcade','closet'];
+let capyName='Capy',room='bath',bathTool='soap',dragging=false,foams=[],poops=0;
+let food={icon:'🍊',val:15,cost:0,poopMs:180000},potion={type:'health',icon:'❤️',cost:0},usedThisDrag=false;
+let foodPoopTimer=null,normalPoopInterval=null,sleepTimer=null,sleepCycleTimer=null,goldTimer=null,gameLoop=null;
+let clean=20,hunger=40,energy=30,health=25,coins=0,rubies=0,winStreak=0,lightsOff=false,petProgress=0,lastPetTime=0,goldBoost=false;
+let usedRubyContinue=false,lastSafeState=null,currentGame=null,tttDifficulty='medio';
+let moveMode=false,resizeThoughtMode=false,phoneFreeMode=false,dragCloth=null,dragStartX=0,dragStartY=0,dragClothStartX=0,dragClothStartY=0,lastRubyBuy=0,lastLoseInfo=null,hasMascot=false,isFriendMode=false,friendGiftClaimed=false;
+let capyHue=0,mascotHue=0,hatHue=0,glassesHue=0,shirtHue=0,phoneHue=0,soapHue=0;
+let goldState={capy:false,hat:false,glasses:false,shirt:false,phone:false,mascot:false,soap:false};
+let thoughtSize=64,thoughtText='',thoughtTextSize=11,thoughtTextAuto=true;
+function goldFilter(){return 'sepia(1) saturate(2.8) hue-rotate(32deg) brightness(1.05) contrast(1.0) drop-shadow(0 0 5px #CBA915) drop-shadow(0 0 10px #F5E663)';}
+function pureFilter(hue,isDark,goldOn){
+  if(goldOn) return goldFilter();
+  if(hue==0) return 'none';
+  if(isDark) return `grayscale(1) brightness(1.15) sepia(0.5) hue-rotate(${hue}deg) saturate(2.0)`;
+  return `hue-rotate(${hue}deg) saturate(1.35)`;
+}
+function toggleGold(which){
+  if(which!=='phone') return;
+  goldState[which]=!goldState[which];
+  let btn=document.getElementById('goldPhoneBtn'); if(btn) btn.classList.toggle('on',goldState[which]);
+  if(btn) btn.textContent=goldState[which]?'✅ DORADO #CBA915 ACTIVADO - Toca para quitar':'🥇 CELU DORADO #CBA915';
+  applyAllColors(); saveGame();
+  document.getElementById('msg').textContent=goldState[which]?'🥇 ¡Celu dorado #CBA915 con textura! ✨':'↩️ Dorado del celu quitado';
+}
+function applyGoldButtons(){
+  let b=document.getElementById('goldPhoneBtn'); if(b) b.classList.toggle('on',!!goldState.phone);
+}
+function applyAllColors(){
+  let ce=document.getElementById('capyEmoji'); if(ce) ce.style.filter=capyHue==0?'none':`hue-rotate(${capyHue}deg) saturate(1.35)`;
+  let me=document.getElementById('mascot'); if(me){me.style.filter=pureFilter(mascotHue,true,false);}
+  let wh=document.getElementById('wearHat'); if(wh) wh.style.filter=pureFilter(hatHue,true,false);
+  let wg=document.getElementById('wearGlasses'); if(wg) wg.style.filter=pureFilter(glassesHue,true,false);
+  let ws=document.getElementById('wearShirt'); if(ws) ws.style.filter=pureFilter(shirtHue,true,false);
+  let pb=document.getElementById('phoneBody'); if(pb){
+    if(goldState.phone){pb.classList.add('gold');}
+    else if(phoneHue==0){pb.classList.remove('gold');pb.style.background='#222';pb.style.boxShadow='0 3px 8px rgba(0,0,0,.3)';}
+    else {pb.classList.remove('gold');pb.style.background=`hsl(${phoneHue},85%,50%)`;pb.style.boxShadow=`0 3px 8px hsl(${phoneHue},85%,50%)`;}
+  }
+  let cur=document.getElementById('cursor');
+  if(cur){
+    if(bathTool==='soap'){
+      cur.style.filter=soapHue==0?'none':`hue-rotate(${soapHue}deg) saturate(1.35)`;
+      cur.textContent='🧼';
+    } else {
+      cur.style.filter='none'; cur.textContent='🚿';
+    }
+  }
+  applyGoldButtons();
+  applyThoughtSize();
+}
+function applyThoughtSize(){
+  let te=document.getElementById('thoughtEmoji'); if(te) te.style.fontSize=thoughtSize+'px';
+  let tt=document.getElementById('thoughtText'); if(tt){
+    let fs=thoughtTextAuto?Math.max(9,thoughtSize*0.16):thoughtTextSize;
+    tt.style.fontSize=fs+'px';
+    tt.style.maxWidth=(thoughtSize*0.62)+'px';
+    tt.style.width=(thoughtSize*0.62)+'px';
+    tt.textContent=thoughtText;
+    let tr=document.getElementById('thoughtTextRange'); if(tr && !thoughtTextAuto) tr.value=thoughtTextSize;
+    let txt=document.getElementById('thoughtTextSizeTxt'); if(txt) txt.textContent=thoughtTextAuto?`Texto: Auto (${Math.round(fs)}px) - Cabe en la burbuja`:`Texto: ${thoughtTextSize}px - Manual`;
+  }
+}
+function changeThoughtTextSize(delta){
+  thoughtTextAuto=false;
+  thoughtTextSize=Math.max(6,Math.min(22,thoughtTextSize+delta));
+  applyThoughtSize(); saveGame();
+  document.getElementById('msg').textContent=`🔤 Texto: ${thoughtTextSize}px - ${thoughtTextSize<=8?'Bien chiquito, cabe seguro ✅':'Cabe en la burbuja'}`;
+}
+function setThoughtTextSize(v){
+  thoughtTextAuto=false; thoughtTextSize=Number(v);
+  applyThoughtSize(); saveGame();
+}
+function resetThoughtTextSize(){
+  thoughtTextAuto=true; thoughtTextSize=11;
+  applyThoughtSize(); saveGame();
+  document.getElementById('msg').textContent='🔤 Texto en Auto, se ajusta solo a la burbuja';
+}
+function changeCapyColor(v){capyHue=Number(v);applyAllColors();saveGame();}
+function resetCapyColor(){capyHue=0;applyAllColors();saveGame();}
+function changeHatColor(v){hatHue=Number(v);applyAllColors();saveGame();}
+function resetHatColor(){hatHue=0;applyAllColors();saveGame();}
+function changeGlassesColor(v){glassesHue=Number(v);applyAllColors();saveGame();}
+function resetGlassesColor(){glassesHue=0;applyAllColors();saveGame();}
+function changeShirtColor(v){shirtHue=Number(v);applyAllColors();saveGame();}
+function resetShirtColor(){shirtHue=0;applyAllColors();saveGame();}
+function changeMascotColor(v){mascotHue=Number(v);applyAllColors();saveGame();}
+function resetMascotColor(){mascotHue=0;applyAllColors();saveGame();}
+function changePhoneColor(v){phoneHue=Number(v);applyAllColors();saveGame();}
+function resetPhoneColor(){phoneHue=0;goldState.phone=false;applyAllColors();saveGame();}
+function changeSoapColor(v){soapHue=Number(v);applyAllColors();saveGame();}
+function resetSoapColor(){soapHue=0;applyAllColors();saveGame();}
+function togglePhoneFree(){phoneFreeMode=!phoneFreeMode;document.getElementById('phoneFreeSwitch').classList.toggle('on',phoneFreeMode);document.getElementById('phoneFreeTxt').textContent=phoneFreeMode?'Modo actual: libre 🖐️ mueves el celu sin botón':'Modo actual: con botón ↕️ como los demás';let el=document.getElementById('wearPhone'); if(el){el.classList.toggle('editing',phoneFreeMode&&clothes.phone.worn); if(!phoneFreeMode&&!moveMode) el.classList.remove('editing');} saveGame();}
+function toggleResizeThought(){
+  if(!clothes.thought.worn){document.getElementById('msg').textContent='💭 Primero ponte la nubecita';return;}
+  resizeThoughtMode=!resizeThoughtMode;
+  document.getElementById('cResize').classList.toggle('resize-active',resizeThoughtMode);
+  document.getElementById('txtResize').textContent=resizeThoughtMode?'Guardar tamaño':'Tamaño 💭';
+  let el=document.getElementById('wearThought');
+  el.classList.toggle('resizing',resizeThoughtMode);
+  document.getElementById('msg').textContent=resizeThoughtMode?'↔️ Arrastra a los lados para estirar la 💭, luego pulsa Guardar':'💾 Tamaño de 💭 guardado';
+  if(!resizeThoughtMode) saveGame();
+}
+function editThoughtText(){
+  if(!clothes.thought.worn){document.getElementById('msg').textContent='💭 Primero ponte la nubecita';return;}
+  let txt=prompt('✍️ Escribe el texto para la nubecita (negro):',thoughtText||'');
+  if(txt===null) return;
+  thoughtText=txt.slice(0,60);
+  applyThoughtSize(); saveGame();
+  document.getElementById('msg').textContent=thoughtText?'💭 Texto puesto: '+thoughtText:'💭 Sin texto';
+}
+function isFriendName(name){let friends=['Javier Eduardo S.C.O','Johan S.S.U','Frank JR. R. B.','Frankcisco Bolocneci JRRB'];return friends.includes(name);}
+function claimFriendGift(){if(friendGiftClaimed)return;friendGiftClaimed=true;coins+=30;rubies+=15;document.getElementById('giftModal').classList.add('hidden');updateUI();saveGame();document.getElementById('msg').textContent='🎁 ¡Regalo de amigo reclamado! +30 🪙 +15 💎 +5 💩';for(let i=0;i<5;i++){setTimeout(()=>spawnPoop(false),i*250);}}
+const RUBY_COOLDOWN=90000;
+const clothes={hat:{owned:false,worn:false,el:'wearHat',btn:'cHat',txt:'txtHat',name:'Sombrero',x:0,y:0},glasses:{owned:false,worn:false,el:'wearGlasses',btn:'cGlasses',txt:'txtGlasses',name:'Lentes',x:0,y:0},shirt:{owned:false,worn:false,el:'wearShirt',btn:'cShirt',txt:'txtShirt',name:'Polo',x:0,y:0},phone:{owned:false,worn:false,el:'wearPhone',btn:'cPhone',txt:'txtPhone',name:'Celu',x:0,y:0},thought:{owned:true,worn:false,el:'wearThought',btn:'cThought',txt:'txtThought',name:'Nubecita',x:0,y:0,isFree:true}};
+const stage=document.getElementById('stage'),capy=document.getElementById('capy'),cursor=document.getElementById('cursor'),dirt=document.getElementById('dirt'),sleepIcon=document.getElementById('sleepIcon'),sickIcon=document.getElementById('sickIcon');
+function buyMascot(){if(hasMascot)return;if(coins<50){alert('Te faltan monedas');return;}coins-=50;hasMascot=true;document.getElementById('mascot').style.display='block';document.getElementById('mascotColorBox').classList.remove('hidden');document.getElementById('buyMascotBtn').textContent='✅ Ya la tienes';updateUI();saveGame();}
+function makeColorDots(){
+  let cols=[0,20,40,60,90,120,150,180,210,240,270,300,330];
+  let mk=(fn)=>{let s='';cols.forEach(c=>{s+=`<div class="color-dot" style="background:hsl(${c},90%,55%)" onclick="${fn}(${c})"></div>`;}); return s;};
+  document.getElementById('capyColors').innerHTML=mk('changeCapyColor');
+  document.getElementById('hatColors').innerHTML=mk('changeHatColor');
+  document.getElementById('glassesColors').innerHTML=mk('changeGlassesColor');
+  document.getElementById('shirtColors').innerHTML=mk('changeShirtColor');
+  document.getElementById('phoneColors').innerHTML=mk('changePhoneColor');
+  document.getElementById('mascotColors').innerHTML=mk('changeMascotColor');
+  document.getElementById('soapColors').innerHTML=mk('changeSoapColor');
+}
+makeColorDots();
+function openCapySalta(){document.getElementById('gameCard').innerHTML=`<h3>🦫 Capy Salta</h3><p><b>¡prueba nuestro otro juego Capy Salta! 👇</b></p><a class="link" href="https://luiggi9capy-lang.github.io/capy-salta-version-1.0.1./" target="_blank">https://luiggi9capy-lang.github.io/capy-salta-version-1.0.1./</a><br><button class="g-btn" onclick="openGameMenu()">Volver al menú</button>`;}
+function toggleMoveClothes(){moveMode=!moveMode;const btn=document.getElementById('cMove');btn.classList.toggle('move-active',moveMode);document.getElementById('txtMove').textContent=moveMode?'Guardar':'Mover ropa';for(let k in clothes){const el=document.getElementById(clothes[k].el); if(k==='phone'&&phoneFreeMode) continue; if(clothes[k].worn) el.classList.toggle('editing',moveMode);}document.getElementById('msg').textContent=moveMode?'↕️ Mueve la ropa a tu gusto, luego presiona Guardar':'💾 Posición de ropa guardada, ya no se puede mover';if(!moveMode)saveGame();}
+function applyClothesPos(){for(let k in clothes){const el=document.getElementById(clothes[k].el);el.style.transform=`translate(${clothes[k].x||0}px,${clothes[k].y||0}px)`;}}
+function initClothDrag(){
+  for(let k in clothes){
+    const el=document.getElementById(clothes[k].el);
+    el.addEventListener('pointerdown',e=>{
+      let canMove = (k==='phone'&&phoneFreeMode) || moveMode;
+      if(k==='thought'&&resizeThoughtMode) return;
+      if(!canMove||!clothes[k].worn) return;
+      e.stopPropagation();e.preventDefault();dragCloth=k;dragStartX=e.clientX;dragStartY=e.clientY;dragClothStartX=clothes[k].x||0;dragClothStartY=clothes[k].y||0;try{el.setPointerCapture(e.pointerId);}catch(err){}
+    });
+    el.addEventListener('pointermove',e=>{
+      if(dragCloth!==k) return;
+      e.stopPropagation();
+      let nx=dragClothStartX+(e.clientX-dragStartX);let ny=dragClothStartY+(e.clientY-dragStartY);
+      if(k==='phone'){nx=Math.max(-165,Math.min(165,nx));ny=Math.max(-115,Math.min(135,ny));}
+      else {nx=Math.max(-140,Math.min(140,nx));ny=Math.max(-110,Math.min(130,ny));}
+      clothes[k].x=nx;clothes[k].y=ny;el.style.transform=`translate(${nx}px,${ny}px)`;
+    });
+    const endDrag=()=>{if(dragCloth===k){dragCloth=null; if(k==='phone'&&phoneFreeMode) saveGame();}};
+    el.addEventListener('pointerup',endDrag);el.addEventListener('pointercancel',endDrag);
+  }
+  let thoughtEl=document.getElementById('wearThought');
+  let resizing=false, startX=0, startSize=64;
+  thoughtEl.addEventListener('pointerdown',e=>{
+    if(!resizeThoughtMode||!clothes.thought.worn) return;
+    e.stopPropagation();e.preventDefault();resizing=true;startX=e.clientX;startSize=thoughtSize;try{thoughtEl.setPointerCapture(e.pointerId);}catch(err){}
+  });
+  thoughtEl.addEventListener('pointermove',e=>{
+    if(!resizing) return;
+    let diff=Math.abs(e.clientX-startX);
+    let newSize=Math.max(32,Math.min(150,startSize+diff));
+    if(e.clientX<startX) newSize=Math.max(32,startSize-diff);
+    thoughtSize=newSize; applyThoughtSize();
+  });
+  let endResize=()=>{if(resizing){resizing=false; saveGame();}};
+  thoughtEl.addEventListener('pointerup',endResize);thoughtEl.addEventListener('pointercancel',endResize);
+}
+function saveKey(){return 'capy_save_'+capyName.toLowerCase().trim();}
+function saveGame(){if(!capyName)return;try{localStorage.setItem(saveKey(),JSON.stringify({clean,hunger,energy,health,coins,rubies,winStreak,room,lightsOff,clothes:{hat:clothes.hat,glasses:clothes.glasses,shirt:clothes.shirt,phone:clothes.phone,thought:clothes.thought},hasMascot,lastSeen:Date.now(),lastRubyBuy,friendGiftClaimed,capyHue,mascotHue,hatHue,glassesHue,shirtHue,phoneHue,soapHue,goldState,phoneFreeMode,thoughtSize,thoughtText,thoughtTextSize,thoughtTextAuto}));}catch(e){}}
+function loadGame(name){try{const raw=localStorage.getItem('capy_save_'+name.toLowerCase().trim());if(!raw)return false;const d=JSON.parse(raw);clean=d.clean??20;hunger=d.hunger??40;energy=d.energy??30;health=d.health??25;coins=d.coins??0;rubies=d.rubies??0;winStreak=d.winStreak??0;room=d.room||'bath';lightsOff=d.lightsOff||false;lastRubyBuy=d.lastRubyBuy||0;hasMascot=d.hasMascot||false;friendGiftClaimed=d.friendGiftClaimed||false;capyHue=d.capyHue??0;mascotHue=d.mascotHue??0;hatHue=d.hatHue??0;glassesHue=d.glassesHue??0;shirtHue=d.shirtHue??0;phoneHue=d.phoneHue??0;soapHue=d.soapHue??0;if(d.goldState) goldState=d.goldState;phoneFreeMode=d.phoneFreeMode||false;thoughtSize=d.thoughtSize??64;thoughtText=d.thoughtText||'';thoughtTextSize=d.thoughtTextSize??11;thoughtTextAuto=d.thoughtTextAuto??true;if(phoneFreeMode) document.getElementById('phoneFreeSwitch').classList.add('on'); applyAllColors();if(hasMascot){document.getElementById('mascot').style.display='block';document.getElementById('mascotColorBox').classList.remove('hidden');document.getElementById('buyMascotBtn').textContent='✅ Ya la tienes';}if(d.clothes){for(let k in clothes){if(d.clothes[k]){clothes[k].owned=!!d.clothes[k].owned; if(k==='thought'&&d.clothes[k].owned===false) clothes[k].owned=true; clothes[k].worn=!!d.clothes[k].worn; clothes[k].x=d.clothes[k].x||0; clothes[k].y=d.clothes[k].y||0;}}} if(!d.clothes || !d.clothes.thought) {clothes.thought.owned=true;} if(d.lastSeen){const mins=Math.floor((Date.now()-d.lastSeen)/60000);if(mins>=1){const dropHunger=Math.min(60,Math.floor(mins*0.5));const dropClean=Math.min(50,Math.floor(mins*0.3));const dropEnergy=Math.min(50,Math.floor(mins*0.3));const dropHealth=mins>=60?Math.min(30,Math.floor((mins-60)*0.2)):0;hunger=Math.max(0,hunger-dropHunger);clean=Math.max(0,clean-dropClean);energy=Math.max(0,energy-dropEnergy);health=Math.max(5,health-dropHealth);document.getElementById('saveInfo').textContent=`Volviste después de ${mins} min. Hambre -${dropHunger}%, Limpieza -${dropClean}%, Energía -${dropEnergy}%`;setTimeout(()=>{document.getElementById('msg').textContent=`👋 ¡Volviste! Estuviste ${mins} min fuera. ${capyName} tenía hambre 😢`;},800);}}return true;}catch(e){return false;}}
+function applyClothesUI(){for(let k in clothes){document.getElementById(clothes[k].el).classList.toggle('hidden',!clothes[k].worn);document.getElementById(clothes[k].btn).classList.toggle('active',clothes[k].worn);if(k==='thought'){document.getElementById(clothes[k].txt).textContent=clothes[k].worn?'Quitar':'Gratis';}else{document.getElementById(clothes[k].txt).textContent=clothes[k].worn?'Quitar':(clothes[k].owned?'Poner':'3 🪙');}}applyClothesPos();applyAllColors();}
+function confirmName(){const val=document.getElementById('nameInput').value;capyName=val||'Capy';const existed=loadGame(capyName);document.getElementById('nameModal').classList.add('hidden');document.getElementById('msg').textContent=existed?`👋 ¡Volvió ${capyName}!`:`🤒 ${capyName} está enfermo y cansado... ¡cuídalo!`;if(lightsOff)document.body.classList.add('dark');applyClothesUI();initClothDrag();switchRoom(room);startNormalPoop();scheduleNextSleep(900000);setTimeout(()=>{spawnPoop(false);},8000);setInterval(()=>{foams.forEach(f=>f.el.remove());foams=[];clean=20;updateUI();saveGame();},1800000);setInterval(()=>{hunger=Math.max(0,hunger-2);if(room==='kitchen')updateUI();saveGame();},60000);setInterval(()=>{health=25;updateUI();saveGame();document.getElementById('msg').textContent=`🤒 ¡Pasó 1 hora! ${capyName} se enfermó de nuevo`;},3600000);setInterval(saveGame,5000);window.addEventListener('beforeunload',saveGame);updateUI();applyAllColors();isFriendMode=isFriendName(capyName);if(isFriendMode&&!friendGiftClaimed){document.getElementById('giftText').textContent=`¡Hola ${capyName}! por ser amigo del creador`;document.getElementById('giftModal').classList.remove('hidden');}}
+function stepRoom(dir){switchRoom(rooms[(rooms.indexOf(room)+dir+rooms.length)%rooms.length]);}
+function switchRoom(r){if(room==='bedroom'&&r!=='bedroom'&&lightsOff)toggleLight();closeGame();room=r;document.body.className=r+(lightsOff?' dark':'');['bath','kitchen','bedroom','lab','arcade','closet'].forEach(k=>document.getElementById(k+'Bar').classList.toggle('hidden',r!==k));const titles={bath:'🛁 Baño',kitchen:'🍽️ Cocina',bedroom:'🛏️ Dormitorio',lab:'🧪 Pociones',arcade:'🎮 Sala Juegos',closet:'👕 Ropa'};const labels={bath:'✨ Limpieza',kitchen:'🍊 Saciedad',bedroom:'⚡ Energía',lab:'❤️ Salud',arcade:'⚡ Energía',closet:'👗 Estilo'};const colors={bath:'#29b6f6',kitchen:'#fb8c00',bedroom:'#7e57c2',lab:'#43a047',arcade:'#00897b',closet:'#d81b60'};document.getElementById('roomTitle').textContent=titles[r];document.getElementById('statLabel').textContent=labels[r];document.getElementById('bar').style.background=colors[r];document.querySelectorAll('.poop,.foam').forEach(el=>el.style.display=r==='bath'?'block':'none');cursor.textContent=r==='bath'?(bathTool==='soap'?'🧼':'🚿'):r==='kitchen'?food.icon:r==='lab'?potion.icon:'🤚';applyAllColors();updateUI();saveGame();}
+function canPay(cost){return coins>=cost;}
+function pay(cost){if(coins<cost)return false;coins-=cost;return true;}
+function buyOrWear(key){
+  const item=clothes[key];
+  if(key==='thought'){
+    if(!item.worn){item.worn=true;let quiere=confirm('💭 ¿Poner texto?');if(quiere){let t=prompt('✍️ Escribe tu texto negro para la 💭:','');if(t!==null) thoughtText=t.slice(0,60);}applyThoughtSize();document.getElementById('msg').textContent='💭 ¡Te pusiste la nubecita gratis!';} else {item.worn=false; document.getElementById('msg').textContent='💭 Guardaste la nubecita';}
+    document.getElementById(item.el).classList.toggle('hidden',!item.worn);document.getElementById(item.btn).classList.toggle('active',item.worn);document.getElementById(item.txt).textContent=item.worn?'Quitar':'Gratis';updateUI(); saveGame(); return;
+  }
+  if(!item.owned){
+    if(coins<3){document.getElementById('msg').textContent=`🪙 Te faltan monedas para ${item.name}. Tienes ${coins} 🪙, necesitas 3 🪙`;return;}
+    coins-=3;item.owned=true;item.worn=true;document.getElementById('msg').textContent=`🎉 ¡Le compraste ${item.name} a ${capyName}! Te quedaron ${coins} 🪙`;
+  }else{item.worn=!item.worn;document.getElementById('msg').textContent=item.worn?`✨ ${capyName} lleva puesto ${item.name}`:`👕 Guardaste ${item.name} de ${capyName}`;}
+  document.getElementById(item.el).classList.toggle('hidden',!item.worn);document.getElementById(item.el).classList.toggle('editing',item.worn&&moveMode);document.getElementById(item.btn).classList.toggle('active',item.worn);document.getElementById(item.txt).textContent=item.worn?'Quitar':'Poner';updateUI();saveGame();
+}
+function setBathTool(t){bathTool=t;document.getElementById('bSoap').classList.toggle('active',t==='soap');document.getElementById('bShower').classList.toggle('active',t==='shower');cursor.textContent=t==='soap'?'🧼':'🚿';applyAllColors();}
+function setFood(icon,val,cost,poopMs,btn){food={icon,val,cost,poopMs};cursor.textContent=icon;document.querySelectorAll('#kitchenBar .btn').forEach(b=>b.classList.remove('active'));if(btn)btn.classList.add('active');}
+function setPotion(type,icon,cost,btn){potion={type,icon,cost};cursor.textContent=icon;document.querySelectorAll('#labBar .btn').forEach(b=>b.classList.remove('active'));if(btn)btn.classList.add('active');}
+function scheduleNextSleep(delayMs){if(sleepCycleTimer)clearTimeout(sleepCycleTimer);sleepCycleTimer=setTimeout(()=>{if(!lightsOff)energy=25;updateUI();saveGame();document.getElementById('msg').textContent=`😴 ¡${capyName} tiene sueño! Ve al Dormitorio`;scheduleNextSleep(900000);},delayMs);}
+function toggleLight(){lightsOff=!lightsOff;document.body.classList.toggle('dark',lightsOff);document.getElementById('lampTxt').textContent=lightsOff?'Encender':'Apagar';document.getElementById('bLamp').classList.toggle('active',!lightsOff);if(lightsOff){document.getElementById('msg').textContent=`💤 ${capyName} está durmiendo... (10 seg)`;const step=(100-energy)/100;sleepTimer=setInterval(()=>{energy=Math.min(100,energy+Math.max(step,0.7));updateUI();if(energy>=100){clearInterval(sleepTimer);sleepTimer=null;document.getElementById('msg').textContent=`✨ ¡${capyName} descansó al 100%! Enciende la luz`;}},100);}else{if(sleepTimer){clearInterval(sleepTimer);sleepTimer=null;}document.getElementById('msg').textContent=energy>=100?`⚡ ¡${capyName} está lleno de energía!`:'💡 Luz encendida';}updateUI();saveGame();}
+function updateUI(){const val=room==='bath'?clean:room==='kitchen'?hunger:(room==='bedroom'||room==='arcade')?energy:room==='lab'?health:100;document.getElementById('bar').style.width=val+'%';document.getElementById('statTxt').textContent=room==='closet'?'3 🪙 c/u':Math.round(val)+'%';dirt.style.opacity=(100-clean)/100;document.getElementById('coinTxt').textContent=coins;const rt=document.getElementById('rubyTxt');if(rt)rt.textContent=rubies;sleepIcon.style.display=(lightsOff||energy<=40)?'block':'none';sleepIcon.textContent=lightsOff?'💤':'😴';sickIcon.style.display=health<100?'block':'none';capy.classList.toggle('sick',health<100);capy.classList.toggle('gold',goldBoost);}
+function popText(txt,x,y,isRuby){const p=document.createElement('div');p.className='coin-pop'+(isRuby?' ruby-pop':'');p.textContent=txt;p.style.left=x+'px';p.style.top=y+'px';stage.appendChild(p);setTimeout(()=>p.remove(),900);}
+function closeGame(){if(gameLoop){cancelAnimationFrame(gameLoop);clearInterval(gameLoop);gameLoop=null;}document.getElementById('gameModal').classList.add('hidden');}
+function addWin(){winStreak++;if(winStreak>=3){winStreak=0;rubies++;popText('💎 +1 Rubí x3 victorias!',120,120,true);}}
+function loseMinigame(title,scoreTxt,retryFn){if(gameLoop){cancelAnimationFrame(gameLoop);clearInterval(gameLoop);gameLoop=null;}winStreak=0;saveGame();lastLoseInfo={title,scoreTxt,retryFn};let btn='';let heading=`💥 ¡${capyName} perdió en ${title}!`;if(title==='Atrapa Mandarinas'){heading=`💩 ¡${capyName} atrapó una kk 💩`;}if(currentGame==='flappy'){if(!usedRubyContinue&&rubies>=1&&lastSafeState){btn=`<button class="g-btn" style="background:#e91e63;color:#fff" onclick="continueWithRuby()">💎 Continuar con 1 Rubí (1 vez por partida)</button>`;}else if(!usedRubyContinue&&rubies<1){let remain=RUBY_COOLDOWN-(Date.now()-lastRubyBuy);if(remain<=0){btn=`<button class="g-btn" style="background:#ff9800;color:#fff" onclick="buyRubyWithCoins()">🪙 Comprar 1 Rubí por 5 monedas</button><p style="font-size:12px;color:#888">Tienes ${coins} 🪙</p>`;}else{let s=Math.ceil(remain/1000);btn=`<p style="font-size:13px;color:#888">⏳ Ya compraste un rubí. Puedes comprar otro en ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}</p><button class="g-btn" onclick="loseMinigame(lastLoseInfo.title,lastLoseInfo.scoreTxt,lastLoseInfo.retryFn)">🔄 Actualizar tiempo</button>`;}}else if(usedRubyContinue){btn=`<p style="font-size:13px;color:#888">Ya usaste tu continuar con Rubí en esta partida, no puedes pagar otra vez</p>`;}}document.getElementById('gameCard').innerHTML=`<h3>${heading}</h3><p>${scoreTxt}</p>${btn}<button class="g-btn" onclick="${retryFn}()">Reintentar</button><button class="nav-btn" onclick="openGameMenu()">Menú</button>`;}
+function buyRubyWithCoins(){if(usedRubyContinue){alert('Ya usaste tu continuar con Rubí en esta partida');return;}let remain=RUBY_COOLDOWN-(Date.now()-lastRubyBuy);if(remain>0){alert('Todavía no puedes comprar, espera '+Math.ceil(remain/1000)+' seg');return;}if(coins<5){alert('Necesitas 5 monedas para comprar 1 rubí. Tienes '+coins);return;}coins-=5;rubies+=1;lastRubyBuy=Date.now();updateUI();saveGame();if(lastLoseInfo)loseMinigame(lastLoseInfo.title,lastLoseInfo.scoreTxt,lastLoseInfo.retryFn);}
+function continueWithRuby(){if(usedRubyContinue||rubies<1||!lastSafeState)return;rubies--;usedRubyContinue=true;updateUI();saveGame();document.getElementById('gameCard').innerHTML=`<h3>⏸️ Reviviendo donde moriste...</h3><p>💎 Pagaste 1 rubí, prepárate...</p><p style="font-size:40px">⏳</p>`;let saved=JSON.parse(JSON.stringify(lastSafeState));setTimeout(()=>{if(currentGame==='flappy')startFlappy(saved,true);},2000);}
+function winMinigame(title){if(gameLoop){cancelAnimationFrame(gameLoop);clearInterval(gameLoop);gameLoop=null;}coins+=5;addWin();updateUI();saveGame();document.getElementById('gameCard').innerHTML=`<h3>🎉 ¡${capyName} ganó en ${title}!</h3><p>Recibiste <b>+5 🪙</b></p><p>Racha: ${winStreak}/3 para 💎</p><button class="g-btn" onclick="openGameMenu()">Volver al menú</button>`;}
+function toggleRayaGear(){let el=document.getElementById('rayaGear');if(el)el.classList.toggle('hidden');}
+function startRayaMode(m){rayaMode=m;startRaya();}
+function openGameMenu(){if(energy<50){document.getElementById('msg').textContent=`😴 ¡${capyName} necesita 50% o más de energía para jugar! Tiene ${Math.round(energy)}% - Ve a dormir un rato 💤`;return;}closeGame();document.getElementById('gameModal').classList.remove('hidden');document.getElementById('gameCard').innerHTML=`<h3>🎮 Juegos con ${capyName} (+5 🪙)</h3><p style="font-size:13px">💎 ${rubies} Rubíes | Racha ${winStreak}/3 | Energía: ${Math.round(energy)}% ✅ Puedes jugar con 50%+</p><button class="g-btn" onclick="startFlappy()">🐦 Flappy ${capyName} (10 tubos)${isFriendMode?' ✨ MODO FÁCIL AMIGO':''}</button><div class="gear-row"><button class="g-btn" onclick="startTTT()">🔵🔴 3 en ${capyName}</button><button class="g-btn gear-btn" onclick="toggleRayaGear()">⚙️</button></div><div id="rayaGear" class="hidden"><button class="g-btn" style="background:#bbdefb" onclick="startRayaMode(1)">⭐ 3 En Raya - +5 🪙</button><button class="g-btn" style="background:#ffe0b2" onclick="startRayaMode(2)">⭐ 3 En Raya 2 - +1.5 🪙</button><button class="g-btn" style="background:#c8e6c9" onclick="startRayaMode(3)">⭐ Super 3 En Raya - +15 🪙</button></div><button class="g-btn" onclick="startCatch()">🍊 Atrapa Mandarinas (10)</button><button class="g-btn" onclick="startRaya()">⭐ 3 En Raya (vs Bot)</button><button class="g-btn" style="background:#fff3a8" onclick="openCapySalta()">🦫 Capy Salta - Otro juego</button><button class="nav-btn" style="margin-top:8px;padding:8px 16px" onclick="closeGame()">Cerrar</button>`;}
+function startFlappy(restore,isRevive){if(!restore){usedRubyContinue=false;lastSafeState=null;}currentGame='flappy';let GAP=isFriendMode?160:130;let HIT=isFriendMode?5:8;let PIPE_EVERY=isFriendMode?135:115;document.getElementById('gameCard').innerHTML=`<b>🐦 Flappy ${capyName}: <span id="fScore">0</span>/10 ${isFriendMode?'✨ FÁCIL':''}</b><canvas id="cv" width="280" height="300"></canvas><small>Toca el cuadro para saltar - Tubos más separados y colisión más chiquita ✨</small><br><button class="nav-btn" style="margin-top:6px" onclick="openGameMenu()">Salir</button>`;const cv=document.getElementById('cv'),ctx=cv.getContext('2d');let y=restore?restore.y:140,vy=restore?restore.vy:0,pipes=restore?JSON.parse(JSON.stringify(restore.pipes)):[],frame=restore?restore.frame:0,score=restore?restore.score:0,over=false;if(isRevive){pipes=pipes.filter(p=>p.x>60);y=130;vy=0;}let heaven=false,heavenTimer=0,lightning=false,lightningTimer=0,safeHistory=[];document.getElementById('fScore').textContent=score;cv.onpointerdown=()=>{if(!over&&!heaven)vy=-5.2;};function loop(){if(over)return;if(!heaven){safeHistory.push({y,vy,pipes:JSON.parse(JSON.stringify(pipes)),frame,score});if(safeHistory.length>25)safeHistory.shift();lastSafeState=safeHistory[0];}frame++;if(heaven){heavenTimer++;vy=-1.2;y+=vy;if(heavenTimer>90&&!lightning){lightning=true;lightningTimer=0;}if(lightning){lightningTimer++;if(lightningTimer>25){over=true;if(gameLoop){cancelAnimationFrame(gameLoop);gameLoop=null;}winStreak=0;saveGame();document.getElementById('gameCard').innerHTML=`<h3>⚡👼 ¡San Pedro aún no quiere visitas!</h3><p>🦫 ${capyName} subió al cielo, pero un rayo lo bajó de nuevo 😂</p><p>Tubos: ${score}/10</p><button class="g-btn" onclick="startFlappy()">Reintentar</button><button class="nav-btn" onclick="openGameMenu()">Menú</button>`;return;}}ctx.clearRect(0,0,280,300);ctx.fillStyle='#FFF9C4';ctx.fillRect(0,0,280,300);ctx.font='22px sans-serif';ctx.fillText('☁️ ☁️ ☁️',20,40);ctx.fillText('☁️ ☁️ ☁️',170,90);ctx.fillText('👼 ¡CIELO! Sin obstáculos',45,150);if(lightning){ctx.fillStyle='#FFEB3B';ctx.fillRect(120,0,18,120);ctx.font='40px sans-serif';ctx.fillText('⚡',110,130);}ctx.font='26px sans-serif';ctx.fillText('🦫😇',40,Math.max(20,y+10));gameLoop=requestAnimationFrame(loop);return;}vy+=0.26;y+=vy;if(frame%PIPE_EVERY===0)pipes.push({x:280,top:40+Math.random()*130,passed:false});ctx.clearRect(0,0,280,300);ctx.fillStyle='#43a047';pipes.forEach(p=>{p.x-=2.4;ctx.fillRect(p.x,0,42,p.top);ctx.fillRect(p.x,p.top+GAP,42,300);if(!p.passed&&p.x+42<50){p.passed=true;score++;document.getElementById('fScore').textContent=score;if(score>=10){over=true;winMinigame('Flappy '+capyName);return;}}if(68>p.x&&42<p.x+42&&(y-HIT<p.top||y+HIT>p.top+GAP))over=true;});if(y<=0){heaven=true;heavenTimer=0;pipes=[];return gameLoop=requestAnimationFrame(loop);}if(y>290)over=true;ctx.font='26px sans-serif';ctx.fillText('🦫',40,y+10);if(over&&score<10){loseMinigame('Flappy '+capyName,`Capy chocó 💥 Tubos: ${score}/10`,'startFlappy');return;}gameLoop=requestAnimationFrame(loop);}gameLoop=requestAnimationFrame(loop);}
+function setTTTdiff(d){tttDifficulty=d;document.querySelectorAll('.diff-row button').forEach(b=>b.classList.toggle('sel',b.dataset.diff===d));}
+function tttBotMove(board){const wins=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];const empty=board.map((x,i)=>x===''?i:-1).filter(x=>x>=0);if(!empty.length)return -1;if(tttDifficulty==='facil')return empty[Math.floor(Math.random()*empty.length)];const findWin=(p)=>{for(let i of empty){board[i]=p;const w=wins.some(w=>w.every(j=>board[j]===p));board[i]='';if(w)return i;}return -1;};const win=findWin('R');if(win!==-1)return win;const block=findWin('B');if(block!==-1)return block;if(tttDifficulty==='medio')return empty[Math.floor(Math.random()*empty.length)];if(board[4]==='')return 4;const corners=[0,2,6,8].filter(i=>board[i]==='');if(corners.length)return corners[Math.floor(Math.random()*corners.length)];return empty[Math.floor(Math.random()*empty.length)];}
+function startTTT(restore){if(!restore)usedRubyContinue=false;currentGame='ttt';let board=restore?[...restore.board]:Array(9).fill(''),done=false;document.getElementById('gameCard').innerHTML=`<b>🔵🔴 3 en ${capyName}</b><div class="diff-row"><button data-diff="facil" onclick="setTTTdiff('facil')">🟢 Fácil</button><button data-diff="medio" onclick="setTTTdiff('medio')" class="sel">🟡 Medio</button><button data-diff="dificil" onclick="setTTTdiff('dificil')">🔴 Difícil</button></div><div class="ttt-grid" id="ttt"></div><small id="tttMsg">Tu turno: ${capyName} Azul 🔵</small><br><button class="nav-btn" style="margin-top:6px" onclick="openGameMenu()">Salir</button>`;const wins=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];const check=p=>wins.some(w=>w.every(i=>board[i]===p));lastSafeState={board:[...board]};function render(){const g=document.getElementById('ttt');if(!g)return;g.innerHTML='';board.forEach((v,i)=>{const c=document.createElement('div');c.className='ttt-cell'+(v==='B'?' c-blue':v==='R'?' c-red':'');c.textContent=v?'🦫':'';c.onclick=()=>{if(done||board[i])return;lastSafeState={board:[...board]};board[i]='B';render();if(check('B')){done=true;setTimeout(()=>winMinigame('3 en '+capyName),300);return;}if(!board.includes('')){done=true;document.getElementById('tttMsg').innerHTML='🤝 Empate <button class="nav-btn" onclick="startTTT()">Otra</button>';return;}document.getElementById('tttMsg').textContent='🤔 El Bot está pensando...';setTimeout(()=>{if(done)return;const cpu=tttBotMove(board);if(cpu===-1)return;board[cpu]='R';render();if(check('R')){done=true;document.getElementById('tttMsg').innerHTML=`🔴 Ganó ${capyName} Rojo`;loseMinigame('3 en '+capyName,'La CPU ganó','startTTT');}else if(!board.includes('')){done=true;document.getElementById('tttMsg').innerHTML='🤝 Empate <button class="nav-btn" onclick="startTTT()">Otra</button>';}else document.getElementById('tttMsg').textContent='Tu turno: Azul 🔵';},1000);};g.appendChild(c);});}render();}
+function startCatch(restore){if(!restore)usedRubyContinue=false;currentGame='catch';document.getElementById('gameCard').innerHTML=`<b>🍊 Mandarinas: <span id="cScore">0</span>/10</b><canvas id="cv" width="280" height="300"></canvas><small>Mueve a ${capyName} y esquiva 💩</small><br><button class="nav-btn" style="margin-top:6px" onclick="openGameMenu()">Salir</button>`;const cv=document.getElementById('cv'),ctx=cv.getContext('2d');let px=restore?restore.px:125,items=restore?JSON.parse(JSON.stringify(restore.items)):[],frame=restore?restore.frame:0,score=restore?restore.score:0,over=false;document.getElementById('cScore').textContent=score;cv.onpointermove=e=>{const r=cv.getBoundingClientRect();px=Math.max(10,Math.min(240,e.clientX-r.left-15));};function loop(){if(over)return;lastSafeState={px,items:JSON.parse(JSON.stringify(items)),frame,score};frame++;if(frame%35===0)items.push({x:15+Math.random()*240,y:0,bad:Math.random()<0.3});ctx.clearRect(0,0,280,300);ctx.font='26px sans-serif';items.forEach(it=>{it.y+=3.2;ctx.fillText(it.bad?'💩':'🍊',it.x,it.y);if(it.y>245&&it.y<285&&Math.abs(it.x-px)<28){it.y=400;if(it.bad){over=true;loseMinigame('Atrapa Mandarinas',`Mandarinas: ${score}/10`,'startCatch');}else{score++;document.getElementById('cScore').textContent=score;if(score>=10){over=true;winMinigame('Atrapa Mandarinas');}} }});if(!over){ctx.fillText('🦫',px,275);gameLoop=requestAnimationFrame(loop);}}gameLoop=requestAnimationFrame(loop);}
+let rayaMode=2,rayaTurn=0,rayaOver=false,rayaLast=-1,rayaForced=-1;
+let rayaClassic=Array(9).fill('');let rayaM2=Array(9).fill(null).map(()=>[]);let rayaSuper=Array(9).fill(null).map(()=>Array(9).fill(''));let rayaOwner=Array(9).fill('');
+function startRaya(){currentGame='raya';rayaTurn=0;rayaOver=false;rayaLast=-1;rayaForced=-1;rayaClassic=Array(9).fill('');rayaM2=Array(9).fill(null).map(()=>[]);rayaSuper=Array(9).fill(null).map(()=>Array(9).fill(''));rayaOwner=Array(9).fill('');renderRaya();}
+function setRayaMode(m){rayaMode=m;startRaya();}
+function rayaReward(){return rayaMode===1?5:rayaMode===2?1.5:15;}
+function rayaWinLines(){return [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];}
+function rayaCheck(a){for(let l of rayaWinLines()){if(a[l[0]]&&a[l[0]]===a[l[1]]&&a[l[1]]===a[l[2]])return {p:a[l[0]],line:l};}return null;}
+function rayaWin(isPlayer){rayaOver=true;if(isPlayer){let r=rayaReward();coins+=r;addWin();updateUI();saveGame();document.getElementById('gameCard').innerHTML=`<h3>🎉 ¡Ganaste en 3 En Raya!</h3><p>Recibiste <b>+${r} 🪙</b></p><p>Racha: ${winStreak}/3 para 💎</p><button class="g-btn" onclick="startRaya()">Otra partida</button><button class="g-btn" onclick="openGameMenu()">Volver al menú</button>`;}else{winStreak=0;saveGame();document.getElementById('gameCard').innerHTML=`<h3>🤖 ¡El Bot ganó!</h3><p>0 monedas</p><button class="g-btn" onclick="startRaya()">Reintentar</button><button class="g-btn" onclick="openGameMenu()">Menú</button>`;}}
+function rayaDraw(){rayaOver=true;winStreak=0;saveGame();document.getElementById('gameCard').innerHTML=`<h3>🤝 Empate</h3><p>0 monedas - Empate sin dueño</p><button class="g-btn" onclick="startRaya()">Otra partida</button><button class="g-btn" onclick="openGameMenu()">Menú</button>`;}
+function rayaCheckM2LastCross(lastIdx){for(let l of rayaWinLines()){if(!l.includes(lastIdx))continue;if(rayaM2[l[0]].length===2&&rayaM2[l[1]].length===2&&rayaM2[l[2]].length===2)return true;}return false;}
+function renderRaya(){let reward=rayaReward();let title=rayaMode===1?'1. 3 En Raya':rayaMode===2?'2. 3 En Raya 2':'3. Super 3 En Raya';let help=rayaMode===1?'Clásico 3x3. Gana con 3 en raya.':rayaMode===2?'Tú azul, Bot rojo. Solo cuenta la última cruz.':'9 partidas, 81 casillas. Donde juegas manda al Bot.';document.getElementById('gameCard').innerHTML=`<b>⭐ ${title} - vs Bot</b><p style="font-size:12px;margin:4px 0">Premio: <b>+${reward} 🪙</b></p><div class="mode-row"><button onclick="setRayaMode(1)" class="${rayaMode===1?'sel':''}">1. Clásico<br>+5 🪙</button><button onclick="setRayaMode(2)" class="${rayaMode===2?'sel':''}">2. Raya 2<br>+1.5 🪙</button><button onclick="setRayaMode(3)" class="${rayaMode===3?'sel':''}">3. Super<br>+15 🪙</button></div><p style="font-size:12px">${help}</p><div id="rayaBoard"></div><small id="rayaMsg">${rayaOver?'Terminado':rayaTurn===0?'Tu turno: - azul':'Turno del Bot...'}</small><br><button class="nav-btn" style="margin-top:6px" onclick="openGameMenu()">Salir</button>`;let wrap=document.getElementById('rayaBoard');if(rayaMode===1){let g=document.createElement('div');g.className='raya-grid';let win=rayaCheck(rayaClassic);rayaClassic.forEach((v,i)=>{let d=document.createElement('div');d.className='raya-cell'+(win&&win.line.includes(i)?' win':'');d.innerHTML=`<span style="font-size:32px;color:${v==='X'?'#0284c7':'#dc2626'}">${v}</span>`;d.onclick=()=>{if(rayaOver||rayaClassic[i])return;if(rayaTurn!==0)return;rayaClassic[i]='X';let w=rayaCheck(rayaClassic);if(w)return rayaWin(true);if(!rayaClassic.includes(''))return rayaDraw();rayaTurn=1;renderRaya();setTimeout(rayaBot1,200);};g.appendChild(d);});wrap.appendChild(g);}if(rayaMode===2){let g=document.createElement('div');g.className='raya-grid';rayaM2.forEach((c,i)=>{let d=document.createElement('div');d.className='raya-cell'+(i===rayaLast?' dim':'');let inner='';if(c.length===1)inner=`<div class="cross">${c[0]===0?'<i class="h" style="background:#0284c7"></i>':'<i class="v" style="background:#dc2626"></i>'}</div>`;if(c.length===2)inner=`<div class="cross"><i class="${c[0]===0?'h':'v'}" style="background:${c[0]===0?'#0284c7':'#dc2626'};z-index:1"></i><i class="${c[1]===0?'h':'v'}" style="background:${c[1]===0?'#0284c7':'#dc2626'};z-index:2"></i></div>`;d.innerHTML=inner||'<span style="color:#ccc">•</span>';d.onclick=()=>{if(rayaOver||c.length>=2)return;if(rayaTurn!==0)return;if(i===rayaLast){let hayOtra=rayaM2.some((cc,idx)=>idx!==rayaLast&&cc.length<2);if(hayOtra){alert('No puedes jugar ahí, elige otra casilla.');return;}}rayaM2[i].push(rayaTurn);rayaLast=i;let esCruz=rayaM2[i].length===2;if(esCruz&&rayaCheckM2LastCross(i))return rayaWin(true);if(rayaM2.every(x=>x.length===2))return rayaWin(true);rayaTurn=1;renderRaya();setTimeout(rayaBot2,200);};g.appendChild(d);});wrap.appendChild(g);}if(rayaMode===3){let big=document.createElement('div');big.className='raya-super';rayaSuper.forEach((b,bi)=>{let sb=document.createElement('div');sb.className='raya-mini'+(rayaForced===bi?' forced-board':'');if(rayaOwner[bi]&&rayaOwner[bi]!=='T'){sb.innerHTML=`<span style="font-size:42px;font-weight:900;color:${rayaOwner[bi]==='X'?'#0284c7':'#dc2626'}">${rayaOwner[bi]}</span>`;}else if(rayaOwner[bi]==='T'){sb.innerHTML=`<span style="font-size:12px">🚫 Sin dueño</span>`;}else{let sg=document.createElement('div');sg.className='raya-mini-grid';b.forEach((v,ci)=>{let c=document.createElement('div');c.className='raya-mini-cell';c.textContent=v;c.style.color=v==='X'?'#0284c7':'#dc2626';c.onclick=(e)=>{e.stopPropagation();if(rayaOver||rayaOwner[bi])return;if(rayaTurn!==0)return;if(rayaForced!==-1&&rayaForced!==bi){alert('Debes jugar en la partida verde');return;}if(rayaSuper[bi][ci])return;rayaSuper[bi][ci]=rayaTurn===0?'X':'O';let sw=rayaCheck(rayaSuper[bi]);if(sw)rayaOwner[bi]=rayaTurn===0?'X':'O';else if(rayaSuper[bi].every(Boolean))rayaOwner[bi]='T';rayaForced=rayaOwner[ci]?-1:ci;let bw=rayaCheck(rayaOwner.map(x=>x==='T'?'':x));if(bw)return rayaWin(bw.p==='X');if(rayaOwner.every(x=>x))return rayaDraw();rayaTurn=1;renderRaya();setTimeout(rayaBotSuper,200);};sg.appendChild(c);});sb.appendChild(sg);}big.appendChild(sb);});wrap.appendChild(big);}}
+function rayaBot1(){if(rayaOver||rayaTurn!==1)return;let empty=rayaClassic.map((v,i)=>v?null:i).filter(v=>v!==null);if(!empty.length)return;let pick=-1;for(let i of empty){rayaClassic[i]='O';if(rayaCheck(rayaClassic)){pick=i;rayaClassic[i]='';break;}rayaClassic[i]='';}if(pick===-1)for(let i of empty){rayaClassic[i]='X';if(rayaCheck(rayaClassic)){pick=i;rayaClassic[i]='';break;}rayaClassic[i]='';}if(pick===-1){if(rayaClassic[4]==='')pick=4;else{let corners=[0,2,6,8].filter(i=>rayaClassic[i]==='');pick=corners.length?corners[Math.floor(Math.random()*corners.length)]:empty[Math.floor(Math.random()*empty.length)];}}rayaClassic[pick]='O';let w=rayaCheck(rayaClassic);if(w)return rayaWin(false);if(!rayaClassic.includes(''))return rayaDraw();rayaTurn=0;renderRaya();}
+function rayaBot2(){if(rayaOver||rayaTurn!==1)return;let legal=[];rayaM2.forEach((c,i)=>{if(c.length<2&&i!==rayaLast)legal.push(i);});if(!legal.length&&rayaLast!==-1&&rayaM2[rayaLast].length<2)legal=[rayaLast];if(!legal.length)return;for(let i of legal){rayaM2[i].push(1);let esCruz=rayaM2[i].length===2;let win=esCruz&&rayaCheckM2LastCross(i);rayaM2[i].pop();if(win){rayaM2[i].push(1);rayaLast=i;return rayaWin(false);}}for(let i of legal){rayaM2[i].push(0);let esCruz=rayaM2[i].length===2;let youWin=esCruz&&rayaCheckM2LastCross(i);rayaM2[i].pop();if(youWin){rayaM2[i].push(1);rayaLast=i;if(rayaM2.every(x=>x.length===2))return rayaWin(false);rayaTurn=0;renderRaya();return;}}let scored=legal.map(i=>{rayaM2[i].push(1);let score=0;if(rayaM2[i].length===2)score+=5;for(let l of rayaWinLines()){let crossCount=l.filter(idx=>rayaM2[idx].length===2).length;if(crossCount===2)score+=3;}if(rayaM2[i].length===1)score+=2;rayaM2[i].pop();return {i,score};});scored.sort((a,b)=>b.score-a.score);let bestScore=scored[0].score;let best=scored.filter(s=>s.score===bestScore).map(s=>s.i);let i=best[Math.floor(Math.random()*best.length)];rayaM2[i].push(1);rayaLast=i;let esCruz2=rayaM2[i].length===2;if(esCruz2&&rayaCheckM2LastCross(i))return rayaWin(false);if(rayaM2.every(x=>x.length===2))return rayaWin(false);rayaTurn=0;renderRaya();}
+function rayaBotSuper(){if(rayaOver||rayaTurn!==1)return;let boards=[];rayaSuper.forEach((b,bi)=>{if(!rayaOwner[bi]&&(rayaForced===-1||rayaForced===bi))boards.push(bi);});if(!boards.length)return;for(let bi of boards){for(let ci=0;ci<9;ci++){if(!rayaSuper[bi][ci]){rayaSuper[bi][ci]='O';let sw=rayaCheck(rayaSuper[bi]);rayaSuper[bi][ci]='';if(sw){rayaSuper[bi][ci]='O';rayaOwner[bi]='O';rayaForced=rayaOwner[ci]?-1:ci;let bw=rayaCheck(rayaOwner.map(x=>x==='T'?'':x));if(bw)return rayaWin(false);if(rayaOwner.every(x=>x))return rayaDraw();rayaTurn=0;renderRaya();return;}}}}let bi=boards[Math.floor(Math.random()*boards.length)];let e=[];rayaSuper[bi].forEach((v,ci)=>{if(!v)e.push(ci);});if(!e.length)return;let ci=e[Math.floor(Math.random()*e.length)];rayaSuper[bi][ci]='O';let sw2=rayaCheck(rayaSuper[bi]);if(sw2)rayaOwner[bi]='O';else if(rayaSuper[bi].every(Boolean))rayaOwner[bi]='T';rayaForced=rayaOwner[ci]?-1:ci;let bw2=rayaCheck(rayaOwner.map(x=>x==='T'?'':x));if(bw2)return rayaWin(false);if(rayaOwner.every(x=>x))return rayaDraw();rayaTurn=0;renderRaya();}
+function startNormalPoop(){if(normalPoopInterval)clearInterval(normalPoopInterval);normalPoopInterval=setInterval(()=>spawnPoop(false),300000);}
+function scheduleFoodPoop(ms){if(foodPoopTimer)clearTimeout(foodPoopTimer);if(normalPoopInterval){clearInterval(normalPoopInterval);normalPoopInterval=null;}foodPoopTimer=setTimeout(()=>{foodPoopTimer=null;spawnPoop(true);},ms);}
+function resetToNormal(){if(foodPoopTimer){clearTimeout(foodPoopTimer);foodPoopTimer=null;}startNormalPoop();}
+function spawnPoop(fromFood=false){poops++;const p=document.createElement('div');const r=Math.random();let colorClass='';if(r<0.2)colorClass='';else if(r<0.4)colorClass='c-gold';else if(r<0.6)colorClass='c-green';else if(r<0.8)colorClass='c-pink';else colorClass='c-blue';const isSmall=Math.random()<0.7;p.className='poop '+colorClass+(isSmall?' half':'');p.textContent='💩';p.dataset.fromFood=fromFood?'1':'0';p.dataset.isHalf=isSmall?'1':'0';if(room!=='bath')p.style.display='none';const side=Math.random()>.5?1:-1;p.style.left=`calc(50% + ${side*(95+Math.random()*40)}px)`;p.style.top=`calc(50% + ${65+Math.random()*40}px)`;p.addEventListener('pointerdown',e=>{e.stopPropagation();const wasFood=p.dataset.fromFood==='1';coins+=1;poops--;if(wasFood){resetToNormal();document.getElementById('msg').textContent='🪙 ¡Moneda recogida! Ritmo normal de 5 min';}popText('+1 🪙',p.offsetLeft,p.offsetTop);if(Math.random()<0.20){rubies++;popText('💎 +1 Rubí!',p.offsetLeft,p.offsetTop-28,true);document.getElementById('msg').textContent='💎 ¡Te salió un Rubí al recoger kk! (20%)';}updateUI();saveGame();p.remove();});stage.appendChild(p);}
+function handleMove(cx,cy){if(!dragging)return;const r=stage.getBoundingClientRect(),x=cx-r.left,y=cy-r.top;if(room!=='arcade'&&room!=='bedroom'&&room!=='closet'){cursor.style.display='block';cursor.style.left=x+'px';cursor.style.top=y+'px';}const cr=capy.getBoundingClientRect(),over=cx>cr.left&&cx<cr.right&&cy>cr.top&&cy<cr.bottom;if(room==='bath'){if(bathTool==='soap'&&over){if(foams.length<45&&Math.random()>.3){const f=document.createElement('div');f.className='foam';f.style.left=(x-14)+'px';f.style.top=(y-14)+'px';if(soapHue!=0){f.style.background=`hsl(${soapHue},90%,70%)`;f.style.borderColor=`hsl(${soapHue},90%,50%)`;}stage.appendChild(f);foams.push({el:f,x,y});}clean=Math.min(100,clean+.35);updateUI();}else if(bathTool==='shower'){
+const d=document.createElement('div');d.className='drop';d.style.left=(x+(Math.random()*24-12))+'px';d.style.top=(y+15)+'px';d.style.background='#0288d1';stage.appendChild(d);setTimeout(()=>d.remove(),400);foams=foams.filter(f=>{if(Math.hypot(f.x-x,f.y-(y+35))<55){f.el.remove();clean=Math.min(100,clean+1.5);return false;}return true;});if(over)clean=Math.min(100,clean+.5);updateUI();}}else if(room==='kitchen'&&over&&!usedThisDrag){if(hunger>=100){document.getElementById('msg').textContent=`😋 ¡${capyName} ya está lleno!`;return;}if(!canPay(food.cost)){document.getElementById('msg').textContent='🪙 ¡No tienes suficientes monedas!';return;}usedThisDrag=true;pay(food.cost);hunger=Math.min(100,hunger+food.val);scheduleFoodPoop(food.poopMs);capy.classList.add('eat');setTimeout(()=>capy.classList.remove('eat'),250);popText(`+${food.val}% 😋`,x,y-20);document.getElementById('msg').textContent=`${food.icon} ¡${capyName} comió! Hará kk en ${food.poopMs/60000} min`;updateUI();saveGame();}else if(room==='lab'&&over&&!usedThisDrag){if(!canPay(potion.cost)){document.getElementById('msg').textContent='🪙 ¡No tienes suficientes monedas!';return;}usedThisDrag=true;pay(potion.cost);capy.classList.add('eat');setTimeout(()=>capy.classList.remove('eat'),250);if(potion.type==='health'){health=100;popText('❤️ ¡Curado!',x,y-20);document.getElementById('msg').textContent=`❤️ ¡${capyName} sanó! Volverá a enfermar en 1 hora`;}else if(potion.type==='energy'){energy=100;scheduleNextSleep(1800000);popText('⚡ +30 min',x,y-20);document.getElementById('msg').textContent=`⚡ ¡${capyName} está súper activo! Tendrá sueño en 30 min`;}else if(potion.type==='dollar'){goldBoost=true;if(goldTimer)clearTimeout(goldTimer);popText('💵 x3 (1 min)',x,y-20);document.getElementById('msg').textContent=`💵 ¡Acaricia a ${capyName}! +3 monedas por 1 minuto`;goldTimer=setTimeout(()=>{goldBoost=false;updateUI();document.getElementById('msg').textContent='⏱️ Se acabó el minuto de dólar';},60000);}updateUI();saveGame();}else if(over&&!lightsOff&&!(room==='bath'&&bathTool==='shower')){petProgress++;if(petProgress>=12&&Date.now()-lastPetTime>2000){petProgress=0;lastPetTime=Date.now();const reward=goldBoost?3:1;coins+=reward;capy.classList.add('pet');setTimeout(()=>capy.classList.remove('pet'),250);popText(`❤️ +${reward} 🪙`,x,y-25);document.getElementById('msg').textContent=`🥰 ¡A ${capyName} le encantan tus caricias!`;updateUI();saveGame();}}}
+stage.addEventListener('pointerdown',e=>{dragging=true;usedThisDrag=false;petProgress=0;try{stage.setPointerCapture(e.pointerId);}catch(err){}handleMove(e.clientX,e.clientY);});
+stage.addEventListener('pointermove',e=>handleMove(e.clientX,e.clientY));
+stage.addEventListener('pointerup',()=>{dragging=false;cursor.style.display='none';});
+stage.addEventListener('pointercancel',()=>{dragging=false;cursor.style.display='none';});
+</script>
+</body>
+  </html>
